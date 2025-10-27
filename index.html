@@ -1,0 +1,276 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { ChevronLeft, ChevronRight, Play, Pause } from 'lucide-react';
+
+const Sanctions3DPresentation = () => {
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [isAutoPlay, setIsAutoPlay] = useState(false);
+  const [rotation, setRotation] = useState({ x: 0, y: 0 });
+  const canvasRef = useRef(null);
+
+  const slides = [
+    {
+      title: "Les Sanctions",
+      subtitle: "Définition et Application",
+      content: "Exploration des mécanismes de sanctions dans les systèmes juridiques et internationaux",
+      color: "#3b82f6"
+    },
+    {
+      title: "Types de Sanctions",
+      subtitle: "Classification",
+      content: [
+        "Sanctions pénales : amendes, emprisonnement",
+        "Sanctions administratives : avertissements, retraits d'autorisation",
+        "Sanctions disciplinaires : blâmes, exclusions",
+        "Sanctions internationales : embargos, restrictions économiques"
+      ],
+      color: "#8b5cf6"
+    },
+    {
+      title: "Principes d'Application",
+      subtitle: "Fondements Juridiques",
+      content: [
+        "Légalité : nullum crimen sine lege",
+        "Proportionnalité : adaptation à la gravité",
+        "Individualisation : selon la situation personnelle",
+        "Non-rétroactivité : application aux faits postérieurs"
+      ],
+      color: "#ec4899"
+    },
+    {
+      title: "Processus d'Application",
+      subtitle: "Étapes Clés",
+      content: [
+        "1. Constatation de l'infraction",
+        "2. Enquête et instruction",
+        "3. Jugement et prononcé",
+        "4. Exécution de la sanction",
+        "5. Contrôle et suivi"
+      ],
+      color: "#f59e0b"
+    },
+    {
+      title: "Sanctions Internationales",
+      subtitle: "Contexte Mondial",
+      content: [
+        "Sanctions de l'ONU",
+        "Sanctions de l'UE",
+        "Sanctions bilatérales",
+        "Mécanismes d'application transnationaux"
+      ],
+      color: "#10b981"
+    },
+    {
+      title: "Défis et Enjeux",
+      subtitle: "Perspectives",
+      content: [
+        "Efficacité des sanctions",
+        "Respect des droits fondamentaux",
+        "Harmonisation internationale",
+        "Adaptation aux nouvelles formes de délinquance"
+      ],
+      color: "#06b6d4"
+    }
+  ];
+
+  useEffect(() => {
+    let interval;
+    if (isAutoPlay) {
+      interval = setInterval(() => {
+        setCurrentSlide(prev => (prev + 1) % slides.length);
+      }, 5000);
+    }
+    return () => clearInterval(interval);
+  }, [isAutoPlay, slides.length]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    const width = canvas.width = 300;
+    const height = canvas.height = 300;
+
+    const animate = () => {
+      ctx.clearRect(0, 0, width, height);
+      
+      const time = Date.now() * 0.001;
+      const rx = rotation.x + time * 0.3;
+      const ry = rotation.y + time * 0.5;
+
+      // Dessiner un cube 3D
+      const centerX = width / 2;
+      const centerY = height / 2;
+      const size = 60;
+
+      const vertices = [
+        [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
+        [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]
+      ];
+
+      const rotateX = (v, angle) => {
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        return [v[0], v[1] * cos - v[2] * sin, v[1] * sin + v[2] * cos];
+      };
+
+      const rotateY = (v, angle) => {
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        return [v[0] * cos + v[2] * sin, v[1], -v[0] * sin + v[2] * cos];
+      };
+
+      const project = (v) => {
+        const scale = 200 / (200 + v[2]);
+        return [centerX + v[0] * size * scale, centerY + v[1] * size * scale];
+      };
+
+      const rotated = vertices.map(v => rotateY(rotateX(v, rx), ry));
+      const projected = rotated.map(project);
+
+      const edges = [
+        [0, 1], [1, 2], [2, 3], [3, 0],
+        [4, 5], [5, 6], [6, 7], [7, 4],
+        [0, 4], [1, 5], [2, 6], [3, 7]
+      ];
+
+      const gradient = ctx.createLinearGradient(0, 0, width, height);
+      gradient.addColorStop(0, slides[currentSlide].color);
+      gradient.addColorStop(1, slides[currentSlide].color + '80');
+
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+
+      edges.forEach(edge => {
+        ctx.beginPath();
+        ctx.moveTo(projected[edge[0]][0], projected[edge[0]][1]);
+        ctx.lineTo(projected[edge[1]][0], projected[edge[1]][1]);
+        ctx.stroke();
+      });
+
+      requestAnimationFrame(animate);
+    };
+
+    animate();
+  }, [rotation, currentSlide, slides]);
+
+  const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % slides.length);
+  const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white p-8">
+      <div className="max-w-6xl mx-auto">
+        <div className="bg-white/10 backdrop-blur-lg rounded-3xl shadow-2xl p-12 border border-white/20">
+          <div className="flex items-start gap-8">
+            {/* Contenu Principal */}
+            <div className="flex-1">
+              <div className="mb-8">
+                <div className="text-sm font-semibold uppercase tracking-wider mb-2" 
+                     style={{ color: slides[currentSlide].color }}>
+                  Diapositive {currentSlide + 1} / {slides.length}
+                </div>
+                <h1 className="text-5xl font-bold mb-3 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
+                  {slides[currentSlide].title}
+                </h1>
+                <h2 className="text-2xl font-light text-gray-300 mb-6">
+                  {slides[currentSlide].subtitle}
+                </h2>
+              </div>
+
+              <div className="text-lg leading-relaxed">
+                {Array.isArray(slides[currentSlide].content) ? (
+                  <div className="space-y-4">
+                    {slides[currentSlide].content.map((item, idx) => (
+                      <div 
+                        key={idx}
+                        className="p-4 bg-white/5 rounded-xl backdrop-blur border border-white/10 transform transition-all duration-300 hover:scale-105 hover:bg-white/10"
+                        style={{ 
+                          animationDelay: `${idx * 0.1}s`,
+                          animation: 'slideIn 0.5s ease-out forwards',
+                          opacity: 0
+                        }}
+                      >
+                        <p className="text-gray-200">{item}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xl text-gray-200 leading-relaxed">
+                    {slides[currentSlide].content}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Animation 3D */}
+            <div className="flex-shrink-0">
+              <canvas 
+                ref={canvasRef}
+                className="rounded-2xl shadow-2xl"
+                style={{ 
+                  background: 'linear-gradient(135deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.4) 100%)',
+                  border: '2px solid rgba(255,255,255,0.1)'
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Contrôles */}
+          <div className="mt-12 flex items-center justify-between">
+            <div className="flex gap-4">
+              <button
+                onClick={prevSlide}
+                className="p-3 rounded-xl bg-white/10 hover:bg-white/20 transition-all duration-300 backdrop-blur border border-white/20"
+              >
+                <ChevronLeft size={24} />
+              </button>
+              <button
+                onClick={nextSlide}
+                className="p-3 rounded-xl bg-white/10 hover:bg-white/20 transition-all duration-300 backdrop-blur border border-white/20"
+              >
+                <ChevronRight size={24} />
+              </button>
+              <button
+                onClick={() => setIsAutoPlay(!isAutoPlay)}
+                className="p-3 rounded-xl bg-white/10 hover:bg-white/20 transition-all duration-300 backdrop-blur border border-white/20"
+              >
+                {isAutoPlay ? <Pause size={24} /> : <Play size={24} />}
+              </button>
+            </div>
+
+            {/* Indicateurs */}
+            <div className="flex gap-2">
+              {slides.map((_, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setCurrentSlide(idx)}
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    idx === currentSlide ? 'w-8' : 'w-2'
+                  }`}
+                  style={{
+                    backgroundColor: idx === currentSlide ? slides[currentSlide].color : 'rgba(255,255,255,0.3)'
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <style jsx>{`
+        @keyframes slideIn {
+          from {
+            opacity: 0;
+            transform: translateX(-20px);
+          }
+          to {
+            opacity: 1;
+            transform: translateX(0);
+          }
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default Sanctions3DPresentation;
