@@ -1,276 +1,665 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { ChevronLeft, ChevronRight, Play, Pause } from 'lucide-react';
-
-const Sanctions3DPresentation = () => {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [isAutoPlay, setIsAutoPlay] = useState(false);
-  const [rotation, setRotation] = useState({ x: 0, y: 0 });
-  const canvasRef = useRef(null);
-
-  const slides = [
-    {
-      title: "Les Sanctions",
-      subtitle: "Définition et Application",
-      content: "Exploration des mécanismes de sanctions dans les systèmes juridiques et internationaux",
-      color: "#3b82f6"
-    },
-    {
-      title: "Types de Sanctions",
-      subtitle: "Classification",
-      content: [
-        "Sanctions pénales : amendes, emprisonnement",
-        "Sanctions administratives : avertissements, retraits d'autorisation",
-        "Sanctions disciplinaires : blâmes, exclusions",
-        "Sanctions internationales : embargos, restrictions économiques"
-      ],
-      color: "#8b5cf6"
-    },
-    {
-      title: "Principes d'Application",
-      subtitle: "Fondements Juridiques",
-      content: [
-        "Légalité : nullum crimen sine lege",
-        "Proportionnalité : adaptation à la gravité",
-        "Individualisation : selon la situation personnelle",
-        "Non-rétroactivité : application aux faits postérieurs"
-      ],
-      color: "#ec4899"
-    },
-    {
-      title: "Processus d'Application",
-      subtitle: "Étapes Clés",
-      content: [
-        "1. Constatation de l'infraction",
-        "2. Enquête et instruction",
-        "3. Jugement et prononcé",
-        "4. Exécution de la sanction",
-        "5. Contrôle et suivi"
-      ],
-      color: "#f59e0b"
-    },
-    {
-      title: "Sanctions Internationales",
-      subtitle: "Contexte Mondial",
-      content: [
-        "Sanctions de l'ONU",
-        "Sanctions de l'UE",
-        "Sanctions bilatérales",
-        "Mécanismes d'application transnationaux"
-      ],
-      color: "#10b981"
-    },
-    {
-      title: "Défis et Enjeux",
-      subtitle: "Perspectives",
-      content: [
-        "Efficacité des sanctions",
-        "Respect des droits fondamentaux",
-        "Harmonisation internationale",
-        "Adaptation aux nouvelles formes de délinquance"
-      ],
-      color: "#06b6d4"
-    }
-  ];
-
-  useEffect(() => {
-    let interval;
-    if (isAutoPlay) {
-      interval = setInterval(() => {
-        setCurrentSlide(prev => (prev + 1) % slides.length);
-      }, 5000);
-    }
-    return () => clearInterval(interval);
-  }, [isAutoPlay, slides.length]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext('2d');
-    const width = canvas.width = 300;
-    const height = canvas.height = 300;
-
-    const animate = () => {
-      ctx.clearRect(0, 0, width, height);
-      
-      const time = Date.now() * 0.001;
-      const rx = rotation.x + time * 0.3;
-      const ry = rotation.y + time * 0.5;
-
-      // Dessiner un cube 3D
-      const centerX = width / 2;
-      const centerY = height / 2;
-      const size = 60;
-
-      const vertices = [
-        [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
-        [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]
-      ];
-
-      const rotateX = (v, angle) => {
-        const cos = Math.cos(angle);
-        const sin = Math.sin(angle);
-        return [v[0], v[1] * cos - v[2] * sin, v[1] * sin + v[2] * cos];
-      };
-
-      const rotateY = (v, angle) => {
-        const cos = Math.cos(angle);
-        const sin = Math.sin(angle);
-        return [v[0] * cos + v[2] * sin, v[1], -v[0] * sin + v[2] * cos];
-      };
-
-      const project = (v) => {
-        const scale = 200 / (200 + v[2]);
-        return [centerX + v[0] * size * scale, centerY + v[1] * size * scale];
-      };
-
-      const rotated = vertices.map(v => rotateY(rotateX(v, rx), ry));
-      const projected = rotated.map(project);
-
-      const edges = [
-        [0, 1], [1, 2], [2, 3], [3, 0],
-        [4, 5], [5, 6], [6, 7], [7, 4],
-        [0, 4], [1, 5], [2, 6], [3, 7]
-      ];
-
-      const gradient = ctx.createLinearGradient(0, 0, width, height);
-      gradient.addColorStop(0, slides[currentSlide].color);
-      gradient.addColorStop(1, slides[currentSlide].color + '80');
-
-      ctx.strokeStyle = gradient;
-      ctx.lineWidth = 3;
-      ctx.lineCap = 'round';
-
-      edges.forEach(edge => {
-        ctx.beginPath();
-        ctx.moveTo(projected[edge[0]][0], projected[edge[0]][1]);
-        ctx.lineTo(projected[edge[1]][0], projected[edge[1]][1]);
-        ctx.stroke();
-      });
-
-      requestAnimationFrame(animate);
-    };
-
-    animate();
-  }, [rotation, currentSlide, slides]);
-
-  const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % slides.length);
-  const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white p-8">
-      <div className="max-w-6xl mx-auto">
-        <div className="bg-white/10 backdrop-blur-lg rounded-3xl shadow-2xl p-12 border border-white/20">
-          <div className="flex items-start gap-8">
-            {/* Contenu Principal */}
-            <div className="flex-1">
-              <div className="mb-8">
-                <div className="text-sm font-semibold uppercase tracking-wider mb-2" 
-                     style={{ color: slides[currentSlide].color }}>
-                  Diapositive {currentSlide + 1} / {slides.length}
-                </div>
-                <h1 className="text-5xl font-bold mb-3 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
-                  {slides[currentSlide].title}
-                </h1>
-                <h2 className="text-2xl font-light text-gray-300 mb-6">
-                  {slides[currentSlide].subtitle}
-                </h2>
-              </div>
-
-              <div className="text-lg leading-relaxed">
-                {Array.isArray(slides[currentSlide].content) ? (
-                  <div className="space-y-4">
-                    {slides[currentSlide].content.map((item, idx) => (
-                      <div 
-                        key={idx}
-                        className="p-4 bg-white/5 rounded-xl backdrop-blur border border-white/10 transform transition-all duration-300 hover:scale-105 hover:bg-white/10"
-                        style={{ 
-                          animationDelay: `${idx * 0.1}s`,
-                          animation: 'slideIn 0.5s ease-out forwards',
-                          opacity: 0
-                        }}
-                      >
-                        <p className="text-gray-200">{item}</p>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-xl text-gray-200 leading-relaxed">
-                    {slides[currentSlide].content}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* Animation 3D */}
-            <div className="flex-shrink-0">
-              <canvas 
-                ref={canvasRef}
-                className="rounded-2xl shadow-2xl"
-                style={{ 
-                  background: 'linear-gradient(135deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.4) 100%)',
-                  border: '2px solid rgba(255,255,255,0.1)'
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Contrôles */}
-          <div className="mt-12 flex items-center justify-between">
-            <div className="flex gap-4">
-              <button
-                onClick={prevSlide}
-                className="p-3 rounded-xl bg-white/10 hover:bg-white/20 transition-all duration-300 backdrop-blur border border-white/20"
-              >
-                <ChevronLeft size={24} />
-              </button>
-              <button
-                onClick={nextSlide}
-                className="p-3 rounded-xl bg-white/10 hover:bg-white/20 transition-all duration-300 backdrop-blur border border-white/20"
-              >
-                <ChevronRight size={24} />
-              </button>
-              <button
-                onClick={() => setIsAutoPlay(!isAutoPlay)}
-                className="p-3 rounded-xl bg-white/10 hover:bg-white/20 transition-all duration-300 backdrop-blur border border-white/20"
-              >
-                {isAutoPlay ? <Pause size={24} /> : <Play size={24} />}
-              </button>
-            </div>
-
-            {/* Indicateurs */}
-            <div className="flex gap-2">
-              {slides.map((_, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setCurrentSlide(idx)}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    idx === currentSlide ? 'w-8' : 'w-2'
-                  }`}
-                  style={{
-                    backgroundColor: idx === currentSlide ? slides[currentSlide].color : 'rgba(255,255,255,0.3)'
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <style jsx>{`
-        @keyframes slideIn {
-          from {
-            opacity: 0;
-            transform: translateX(-20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateX(0);
-          }
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'Énergie Solaire - Visualisation Interactive</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-      `}</style>
-    </div>
-  );
-};
 
-export default Sanctions3DPresentation;
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            color: white;
+            position: relative;
+        }
+
+        .sun-animation {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 30px;
+            position: relative;
+            animation: rotate 20s linear infinite;
+        }
+
+        .sun-core {
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #ffd700 0%, #ff8c00 100%);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.8);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .sun-ray {
+            position: absolute;
+            width: 4px;
+            height: 30px;
+            background: linear-gradient(to bottom, #ffd700, transparent);
+            top: 50%;
+            left: 50%;
+            transform-origin: center -10px;
+        }
+
+        .sun-ray:nth-child(1) { transform: translate(-50%, -50%) rotate(0deg); }
+        .sun-ray:nth-child(2) { transform: translate(-50%, -50%) rotate(45deg); }
+        .sun-ray:nth-child(3) { transform: translate(-50%, -50%) rotate(90deg); }
+        .sun-ray:nth-child(4) { transform: translate(-50%, -50%) rotate(135deg); }
+        .sun-ray:nth-child(5) { transform: translate(-50%, -50%) rotate(180deg); }
+        .sun-ray:nth-child(6) { transform: translate(-50%, -50%) rotate(225deg); }
+        .sun-ray:nth-child(7) { transform: translate(-50%, -50%) rotate(270deg); }
+        .sun-ray:nth-child(8) { transform: translate(-50%, -50%) rotate(315deg); }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        h1 {
+            font-size: 3em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .intro {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin: 30px 0;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .intro p {
+            font-size: 1.1em;
+            color: #555;
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            font-size: 2em;
+            color: white;
+            text-align: center;
+            margin: 60px 0 40px;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .technologies {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .tech-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeInUp 0.8s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .tech-card:nth-child(1) { animation-delay: 0.1s; }
+        .tech-card:nth-child(2) { animation-delay: 0.2s; }
+        .tech-card:nth-child(3) { animation-delay: 0.3s; }
+
+        .tech-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+
+        .tech-number {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 50px;
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .tech-card h3 {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .tech-card p {
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .diagram {
+            margin: 30px 0;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            position: relative;
+            min-height: 200px;
+        }
+
+        .flow-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .flow-item {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            min-width: 120px;
+            position: relative;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .flow-item::after {
+            content: '→';
+            position: absolute;
+            right: -25px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .flow-item:last-child::after {
+            content: '';
+        }
+
+        .flow-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .flow-label {
+            font-size: 0.9em;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .challenges {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin: 40px 0;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .challenges h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .challenge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .challenge-item {
+            padding: 25px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+            transition: transform 0.3s ease;
+        }
+
+        .challenge-item:hover {
+            transform: translateX(10px);
+        }
+
+        .challenge-item h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .challenge-item p {
+            color: #555;
+            font-size: 0.95em;
+        }
+
+        .research {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 40px 0;
+            color: white;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .research h2 {
+            font-size: 2em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .research-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .research-item {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .research-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .research-item h4 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+        }
+
+        .research-item p {
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .photon-animation {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: radial-gradient(circle, #ffd700, #ff8c00);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: fall 3s linear infinite;
+            opacity: 0.7;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(100vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: white;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .technologies {
+                grid-template-columns: 1fr;
+            }
+
+            .flow-diagram {
+                flex-direction: column;
+            }
+
+            .flow-item::after {
+                content: '↓';
+                right: 50%;
+                top: auto;
+                bottom: -30px;
+                transform: translateX(50%);
+            }
+
+            .flow-item:last-child::after {
+                content: '';
+            }
+        }
+
+        .energy-icon {
+            font-size: 3em;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #ffd700 0%, #ff8c00 100%);
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: white;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="sun-animation">
+                <div class="sun-ray"></div>
+                <div class="sun-ray"></div>
+                <div class="sun-ray"></div>
+                <div class="sun-ray"></div>
+                <div class="sun-ray"></div>
+                <div class="sun-ray"></div>
+                <div class="sun-ray"></div>
+                <div class="sun-ray"></div>
+                <div class="sun-core"></div>
+            </div>
+            <h1>L'Énergie Solaire</h1>
+            <p style="font-size: 1.2em; opacity: 0.9;">Capter et Convertir l'Énergie des Photons</p>
+        </header>
+
+        <div class="intro">
+            <p>Plusieurs technologies existent pour <span class="highlight">capter et convertir l'énergie solaire</span>. Elles sont basées sur la captation de l'énergie des photons, particules énergétiques qui composent la lumière.</p>
+            <p>Les technologies développées permettent de convertir leur énergie en <strong>chaleur</strong> ou en <strong>électricité</strong>.</p>
+            <p>L'énergie solaire est une <span class="highlight">énergie renouvelable</span> dont l'utilisation ne produit pas de CO₂. Celle-ci apparaît donc comme une solution possible aux problèmes posés par la raréfaction de certaines sources d'énergie, leur coût et impact sur l'environnement.</p>
+        </div>
+
+        <h2 class="section-title">⚡ Les Trois Filières d'Exploitation</h2>
+
+        <div class="technologies">
+            <div class="tech-card">
+                <div class="tech-number">1</div>
+                <h3>🌡️ Solaire Thermique</h3>
+                <p>Cette technologie convertit l'énergie solaire en <strong>chaleur</strong>.</p>
+                
+                <div class="diagram">
+                    <div class="flow-diagram">
+                        <div class="flow-item">
+                            <div class="flow-icon">☀️</div>
+                            <div class="flow-label">Photons</div>
+                        </div>
+                        <div class="flow-item">
+                            <div class="flow-icon">📡</div>
+                            <div class="flow-label">Capteurs</div>
+                        </div>
+                        <div class="flow-item">
+                            <div class="flow-icon">🔥</div>
+                            <div class="flow-label">Chaleur</div>
+                        </div>
+                        <div class="flow-item">
+                            <div class="flow-icon">💧</div>
+                            <div class="flow-label">Fluide</div>
+                        </div>
+                    </div>
+                </div>
+
+                <p>Les atomes composant le matériau des capteurs solaires sont excités par les photons. En récupérant une partie de leur énergie, les atomes changent d'état énergétique, créant une agitation thermique.</p>
+                <p>La chaleur est transportée par un <strong>fluide caloporteur</strong> (eau, gaz…) pour le chauffage ou le stockage (ballon d'eau chaude).</p>
+            </div>
+
+            <div class="tech-card">
+                <div class="tech-number">2</div>
+                <h3>⚙️ Solaire Thermodynamique</h3>
+                <p>Convertit l'énergie solaire en <strong>chaleur</strong>, puis en <strong>électricité</strong>.</p>
+                
+                <div class="diagram">
+                    <div class="flow-diagram">
+                        <div class="flow-item">
+                            <div class="flow-icon">☀️</div>
+                            <div class="flow-label">Soleil</div>
+                        </div>
+                        <div class="flow-item">
+                            <div class="flow-icon">🪞</div>
+                            <div class="flow-label">Miroirs</div>
+                        </div>
+                        <div class="flow-item">
+                            <div class="flow-icon">🔥</div>
+                            <div class="flow-label">250-1000°C</div>
+                        </div>
+                        <div class="flow-item">
+                            <div class="flow-icon">🌀</div>
+                            <div class="flow-label">Turbine</div>
+                        </div>
+                        <div class="flow-item">
+                            <div class="flow-icon">⚡</div>
+                            <div class="flow-label">Électricité</div>
+                        </div>
+                    </div>
+                </div>
+
+                <p>En concentrant les rayons du soleil par un système de <strong>miroirs (réflecteurs)</strong>, les températures atteintes sont plus élevées (de 250°C à 1000°C).</p>
+                <p>Un fluide thermodynamique produit des forces de poussée (énergie mécanique), activant une <strong>turbine reliée à un alternateur</strong>.</p>
+            </div>
+
+            <div class="tech-card">
+                <div class="tech-number">3</div>
+                <h3>⚡ Solaire Photovoltaïque</h3>
+                <p>Convertit <strong>directement</strong> l'énergie solaire en électricité.</p>
+                
+                <div class="diagram">
+                    <div class="flow-diagram">
+                        <div class="flow-item">
+                            <div class="flow-icon">☀️</div>
+                            <div class="flow-label">Photons</div>
+                        </div>
+                        <div class="flow-item">
+                            <div class="flow-icon">🔷</div>
+                            <div class="flow-label">Silicium</div>
+                        </div>
+                        <div class="flow-item">
+                            <div class="flow-icon">⚛️</div>
+                            <div class="flow-label">Électrons</div>
+                        </div>
+                        <div class="flow-item">
+                            <div class="flow-icon">⚡</div>
+                            <div class="flow-label">Courant</div>
+                        </div>
+                    </div>
+                </div>
+
+                <p>Le matériau des capteurs, souvent à base de <strong>silicium (Si)</strong>, est un semi-conducteur : il peut être soit isolant, soit conducteur.</p>
+                <p>Les photons excitent des électrons dans ce matériau, en leur transférant une partie de leur énergie et en les rendant mobiles. Ces électrons produisent un <strong>courant continu</strong>.</p>
+                <p>Un <strong>onduleur</strong> convertit ce courant continu en courant alternatif pour les appareils électriques.</p>
+            </div>
+        </div>
+
+        <div class="challenges">
+            <h2>🎯 Enjeux et Défis</h2>
+            <p style="text-align: center; color: #666; margin-bottom: 30px;">
+                <strong>Objectifs principaux :</strong> Diminuer les coûts de conception/fabrication et augmenter le rendement énergétique
+            </p>
+
+            <div class="challenge-grid">
+                <div class="challenge-item">
+                    <h4>💰 Coût</h4>
+                    <p>Les technologies ont un coût encore élevé, et certaines étapes d'élaboration sont polluantes.</p>
+                </div>
+
+                <div class="challenge-item">
+                    <h4>🌤️ Intermittence</h4>
+                    <p>Disponibilité intermittente avec de fortes variations d'intensité selon le temps et la région.</p>
+                </div>
+
+                <div class="challenge-item">
+                    <h4>🏠 Solaire Thermique</h4>
+                    <p>Ne peut pas encore réguler seul la température d'un habitat sur toute l'année. Nécessite un couplage avec d'autres sources.</p>
+                </div>
+
+                <div class="challenge-item">
+                    <h4>🌍 Solaire Thermodynamique</h4>
+                    <p>Nécessite un fort ensoleillement direct, réservé à des régions précises (Afrique du Nord, Australie, États-Unis…).</p>
+                </div>
+
+                <div class="challenge-item">
+                    <h4>🔋 Solaire Photovoltaïque</h4>
+                    <p>Le caractère variable nécessite une association avec d'autres sources ou des technologies de stockage efficaces.</p>
+                </div>
+
+                <div class="challenge-item">
+                    <h4>📊 Rentabilité</h4>
+                    <p>La rentabilité économique et énergétique change selon le lieu et l'heure.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="research">
+            <h2>🔬 Pistes de Recherche et Développement</h2>
+            <p style="text-align: center; font-size: 1.1em; margin-bottom: 20px;">
+                Les chercheurs travaillent sur plusieurs axes d'amélioration
+            </p>
+
+            <div class="research-list">
+                <div class="research-item">
+                    <h4>📡 Améliorer la Captation</h4>
+                    <p>• Étudier les compositions atomiques optimales des capteurs</p>
+                    <p>• Développer des matériaux captant plus d'énergie même avec un faible ensoleillement</p>
+                    <p>• Concentrer les rayons avec des traitements de surface ou des réflecteurs</p>
+                    <p>• Systèmes motorisés pour suivre la position du soleil</p>
+                </div>
+
+                <div class="research-item">
+                    <h4>⚡ Réduire les Pertes</h4>
+                    <p>• Diminuer les pertes d'énergie lors de la réémission</p>
+                    <p>• Optimiser la conversion (lumière → chaleur → électricité)</p>
+                    <p>• Améliorer les fluides caloporteurs et thermodynamiques</p>
+                    <p>• Perfectionner les cellules photovoltaïques</p>
+                </div>
+
+                <div class="research-item">
+                    <h4>🏭 Optimiser la Production</h4>
+                    <p>• Faciliter la production des matériaux</p>
+                    <p>• Diminuer les coûts de fabrication</p>
+                    <p>• Analyser le cycle de vie des matériaux</p>
+                    <p>• Évaluer la disponibilité et la résistance dans le temps</p>
+                </div>
+
+                <div class="research-item">
+                    <h4>🔋 Stockage et Couplage</h4>
+                    <p>• Développer des technologies de stockage efficaces</p>
+                    <p>• Découpler production et consommation</p>
+                    <p>• Compenser les intermittences jour/nuit et été/hiver</p>
+                    <p>• Coupler différentes sources énergétiques</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>🌞 L'énergie solaire : une solution renouvelable pour l'avenir 🌍</p>
+            <p style="margin-top: 10px; opacity: 0.8;">Visualisation interactive de l'énergie solaire et ses technologies</p>
+        </footer>
+    </div>
+
+    <script>
+        // Create animated photons falling
+        function createPhoton() {
+            const photon = document.createElement('div');
+            photon.className = 'photon-animation';
+            photon.style.left = Math.random() * 100 + '%';
+            photon.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            photon.style.animationDelay = Math.random() * 2 + 's';
+            document.body.appendChild(photon);
+
+            setTimeout(() => {
+                photon.remove();
+            }, 5000);
+        }
+
+        // Create photons periodically
+        setInterval(createPhoton, 500);
+
+        // Add smooth scroll behavior
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Animate elements on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.tech-card, .challenge-item, .research-item').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
