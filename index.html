@@ -1,276 +1,571 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { ChevronLeft, ChevronRight, Play, Pause } from 'lucide-react';
-
-const Sanctions3DPresentation = () => {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [isAutoPlay, setIsAutoPlay] = useState(false);
-  const [rotation, setRotation] = useState({ x: 0, y: 0 });
-  const canvasRef = useRef(null);
-
-  const slides = [
-    {
-      title: "Les Sanctions",
-      subtitle: "Définition et Application",
-      content: "Exploration des mécanismes de sanctions dans les systèmes juridiques et internationaux",
-      color: "#3b82f6"
-    },
-    {
-      title: "Types de Sanctions",
-      subtitle: "Classification",
-      content: [
-        "Sanctions pénales : amendes, emprisonnement",
-        "Sanctions administratives : avertissements, retraits d'autorisation",
-        "Sanctions disciplinaires : blâmes, exclusions",
-        "Sanctions internationales : embargos, restrictions économiques"
-      ],
-      color: "#8b5cf6"
-    },
-    {
-      title: "Principes d'Application",
-      subtitle: "Fondements Juridiques",
-      content: [
-        "Légalité : nullum crimen sine lege",
-        "Proportionnalité : adaptation à la gravité",
-        "Individualisation : selon la situation personnelle",
-        "Non-rétroactivité : application aux faits postérieurs"
-      ],
-      color: "#ec4899"
-    },
-    {
-      title: "Processus d'Application",
-      subtitle: "Étapes Clés",
-      content: [
-        "1. Constatation de l'infraction",
-        "2. Enquête et instruction",
-        "3. Jugement et prononcé",
-        "4. Exécution de la sanction",
-        "5. Contrôle et suivi"
-      ],
-      color: "#f59e0b"
-    },
-    {
-      title: "Sanctions Internationales",
-      subtitle: "Contexte Mondial",
-      content: [
-        "Sanctions de l'ONU",
-        "Sanctions de l'UE",
-        "Sanctions bilatérales",
-        "Mécanismes d'application transnationaux"
-      ],
-      color: "#10b981"
-    },
-    {
-      title: "Défis et Enjeux",
-      subtitle: "Perspectives",
-      content: [
-        "Efficacité des sanctions",
-        "Respect des droits fondamentaux",
-        "Harmonisation internationale",
-        "Adaptation aux nouvelles formes de délinquance"
-      ],
-      color: "#06b6d4"
-    }
-  ];
-
-  useEffect(() => {
-    let interval;
-    if (isAutoPlay) {
-      interval = setInterval(() => {
-        setCurrentSlide(prev => (prev + 1) % slides.length);
-      }, 5000);
-    }
-    return () => clearInterval(interval);
-  }, [isAutoPlay, slides.length]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext('2d');
-    const width = canvas.width = 300;
-    const height = canvas.height = 300;
-
-    const animate = () => {
-      ctx.clearRect(0, 0, width, height);
-      
-      const time = Date.now() * 0.001;
-      const rx = rotation.x + time * 0.3;
-      const ry = rotation.y + time * 0.5;
-
-      // Dessiner un cube 3D
-      const centerX = width / 2;
-      const centerY = height / 2;
-      const size = 60;
-
-      const vertices = [
-        [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
-        [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]
-      ];
-
-      const rotateX = (v, angle) => {
-        const cos = Math.cos(angle);
-        const sin = Math.sin(angle);
-        return [v[0], v[1] * cos - v[2] * sin, v[1] * sin + v[2] * cos];
-      };
-
-      const rotateY = (v, angle) => {
-        const cos = Math.cos(angle);
-        const sin = Math.sin(angle);
-        return [v[0] * cos + v[2] * sin, v[1], -v[0] * sin + v[2] * cos];
-      };
-
-      const project = (v) => {
-        const scale = 200 / (200 + v[2]);
-        return [centerX + v[0] * size * scale, centerY + v[1] * size * scale];
-      };
-
-      const rotated = vertices.map(v => rotateY(rotateX(v, rx), ry));
-      const projected = rotated.map(project);
-
-      const edges = [
-        [0, 1], [1, 2], [2, 3], [3, 0],
-        [4, 5], [5, 6], [6, 7], [7, 4],
-        [0, 4], [1, 5], [2, 6], [3, 7]
-      ];
-
-      const gradient = ctx.createLinearGradient(0, 0, width, height);
-      gradient.addColorStop(0, slides[currentSlide].color);
-      gradient.addColorStop(1, slides[currentSlide].color + '80');
-
-      ctx.strokeStyle = gradient;
-      ctx.lineWidth = 3;
-      ctx.lineCap = 'round';
-
-      edges.forEach(edge => {
-        ctx.beginPath();
-        ctx.moveTo(projected[edge[0]][0], projected[edge[0]][1]);
-        ctx.lineTo(projected[edge[1]][0], projected[edge[1]][1]);
-        ctx.stroke();
-      });
-
-      requestAnimationFrame(animate);
-    };
-
-    animate();
-  }, [rotation, currentSlide, slides]);
-
-  const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % slides.length);
-  const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white p-8">
-      <div className="max-w-6xl mx-auto">
-        <div className="bg-white/10 backdrop-blur-lg rounded-3xl shadow-2xl p-12 border border-white/20">
-          <div className="flex items-start gap-8">
-            {/* Contenu Principal */}
-            <div className="flex-1">
-              <div className="mb-8">
-                <div className="text-sm font-semibold uppercase tracking-wider mb-2" 
-                     style={{ color: slides[currentSlide].color }}>
-                  Diapositive {currentSlide + 1} / {slides.length}
-                </div>
-                <h1 className="text-5xl font-bold mb-3 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
-                  {slides[currentSlide].title}
-                </h1>
-                <h2 className="text-2xl font-light text-gray-300 mb-6">
-                  {slides[currentSlide].subtitle}
-                </h2>
-              </div>
-
-              <div className="text-lg leading-relaxed">
-                {Array.isArray(slides[currentSlide].content) ? (
-                  <div className="space-y-4">
-                    {slides[currentSlide].content.map((item, idx) => (
-                      <div 
-                        key={idx}
-                        className="p-4 bg-white/5 rounded-xl backdrop-blur border border-white/10 transform transition-all duration-300 hover:scale-105 hover:bg-white/10"
-                        style={{ 
-                          animationDelay: `${idx * 0.1}s`,
-                          animation: 'slideIn 0.5s ease-out forwards',
-                          opacity: 0
-                        }}
-                      >
-                        <p className="text-gray-200">{item}</p>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-xl text-gray-200 leading-relaxed">
-                    {slides[currentSlide].content}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* Animation 3D */}
-            <div className="flex-shrink-0">
-              <canvas 
-                ref={canvasRef}
-                className="rounded-2xl shadow-2xl"
-                style={{ 
-                  background: 'linear-gradient(135deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.4) 100%)',
-                  border: '2px solid rgba(255,255,255,0.1)'
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Contrôles */}
-          <div className="mt-12 flex items-center justify-between">
-            <div className="flex gap-4">
-              <button
-                onClick={prevSlide}
-                className="p-3 rounded-xl bg-white/10 hover:bg-white/20 transition-all duration-300 backdrop-blur border border-white/20"
-              >
-                <ChevronLeft size={24} />
-              </button>
-              <button
-                onClick={nextSlide}
-                className="p-3 rounded-xl bg-white/10 hover:bg-white/20 transition-all duration-300 backdrop-blur border border-white/20"
-              >
-                <ChevronRight size={24} />
-              </button>
-              <button
-                onClick={() => setIsAutoPlay(!isAutoPlay)}
-                className="p-3 rounded-xl bg-white/10 hover:bg-white/20 transition-all duration-300 backdrop-blur border border-white/20"
-              >
-                {isAutoPlay ? <Pause size={24} /> : <Play size={24} />}
-              </button>
-            </div>
-
-            {/* Indicateurs */}
-            <div className="flex gap-2">
-              {slides.map((_, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setCurrentSlide(idx)}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    idx === currentSlide ? 'w-8' : 'w-2'
-                  }`}
-                  style={{
-                    backgroundColor: idx === currentSlide ? slides[currentSlide].color : 'rgba(255,255,255,0.3)'
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <style jsx>{`
-        @keyframes slideIn {
-          from {
-            opacity: 0;
-            transform: translateX(-20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateX(0);
-          }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CR7 - 3D Presentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-      `}</style>
-    </div>
-  );
-};
 
-export default Sanctions3DPresentation;
+        body {
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .content {
+            position: absolute;
+            color: white;
+            pointer-events: auto;
+        }
+
+        .title {
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+        }
+
+        .title h1 {
+            font-size: 72px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #FFD700, #FFA500, #FF6347);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.5));
+            }
+            to {
+                filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8));
+            }
+        }
+
+        .title p {
+            font-size: 24px;
+            margin-top: 10px;
+            color: #FFD700;
+        }
+
+        .stats-container {
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 40px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 30px 50px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 48px;
+            font-weight: bold;
+            color: #FFD700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .stat-label {
+            font-size: 16px;
+            color: #fff;
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .info-panel {
+            top: 50%;
+            right: 50px;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 350px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .info-panel h2 {
+            color: #FFD700;
+            margin-bottom: 20px;
+            font-size: 28px;
+            border-bottom: 2px solid #FFD700;
+            padding-bottom: 10px;
+        }
+
+        .achievement {
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(255, 215, 0, 0.1);
+            border-radius: 8px;
+            border-left: 4px solid #FFD700;
+        }
+
+        .achievement-title {
+            font-weight: bold;
+            color: #FFD700;
+            font-size: 16px;
+        }
+
+        .achievement-desc {
+            color: #ccc;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .controls {
+            bottom: 50px;
+            left: 50px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .controls p {
+            color: #FFD700;
+            font-size: 14px;
+            margin: 5px 0;
+        }
+
+        .loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #FFD700;
+            font-size: 24px;
+            z-index: 1000;
+        }
+
+        @media (max-width: 768px) {
+            .title h1 {
+                font-size: 48px;
+            }
+            .stats-container {
+                flex-direction: column;
+                gap: 20px;
+                padding: 20px;
+            }
+            .info-panel {
+                display: none;
+            }
+            .controls {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    
+    <div class="overlay">
+        <div class="content title">
+            <h1>CRISTIANO RONALDO</h1>
+            <p>The GOAT - CR7</p>
+        </div>
+
+        <div class="content stats-container">
+            <div class="stat">
+                <div class="stat-number">900+</div>
+                <div class="stat-label">Career Goals</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">5</div>
+                <div class="stat-label">Ballon d'Or</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">32</div>
+                <div class="stat-label">Trophies</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">140</div>
+                <div class="stat-label">Int'l Goals</div>
+            </div>
+        </div>
+
+        <div class="content info-panel">
+            <h2>Legendary Achievements</h2>
+            <div class="achievement">
+                <div class="achievement-title">🏆 5x Champions League</div>
+                <div class="achievement-desc">Most decorated player in UCL history</div>
+            </div>
+            <div class="achievement">
+                <div class="achievement-title">⚽ All-Time Top Scorer</div>
+                <div class="achievement-desc">Real Madrid & Champions League</div>
+            </div>
+            <div class="achievement">
+                <div class="achievement-title">🥇 Euro 2016 Winner</div>
+                <div class="achievement-desc">Led Portugal to glory</div>
+            </div>
+            <div class="achievement">
+                <div class="achievement-title">👑 5x Ballon d'Or</div>
+                <div class="achievement-desc">2008, 2013, 2014, 2016, 2017</div>
+            </div>
+            <div class="achievement">
+                <div class="achievement-title">🌟 Nations League 2019</div>
+                <div class="achievement-desc">Portugal's second major trophy</div>
+            </div>
+        </div>
+
+        <div class="content controls">
+            <p>🖱️ Drag to rotate</p>
+            <p>🔍 Scroll to zoom</p>
+            <p>✨ Watch the magic</p>
+        </div>
+    </div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { FontLoader } from 'three/addons/loaders/FontLoader.js';
+        import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
+
+        // Scene setup
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.Fog(0x1a1a2e, 10, 50);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 15;
+        camera.position.y = 2;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        // Controls
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 1;
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        scene.add(ambientLight);
+
+        const spotLight1 = new THREE.SpotLight(0xFFD700, 2);
+        spotLight1.position.set(10, 20, 10);
+        spotLight1.castShadow = true;
+        spotLight1.angle = Math.PI / 6;
+        spotLight1.penumbra = 0.5;
+        scene.add(spotLight1);
+
+        const spotLight2 = new THREE.SpotLight(0xFF6347, 1.5);
+        spotLight2.position.set(-10, 15, -10);
+        spotLight2.castShadow = true;
+        scene.add(spotLight2);
+
+        const pointLight = new THREE.PointLight(0xFFA500, 1, 100);
+        pointLight.position.set(0, 10, 0);
+        scene.add(pointLight);
+
+        // Create central trophy/star structure
+        const createTrophy = () => {
+            const group = new THREE.Group();
+
+            // Base
+            const baseGeometry = new THREE.CylinderGeometry(1.5, 2, 0.5, 32);
+            const baseMaterial = new THREE.MeshStandardMaterial({
+                color: 0xFFD700,
+                metalness: 0.9,
+                roughness: 0.1,
+                emissive: 0xFFD700,
+                emissiveIntensity: 0.2
+            });
+            const base = new THREE.Mesh(baseGeometry, baseMaterial);
+            base.position.y = -3;
+            base.castShadow = true;
+            group.add(base);
+
+            // Stem
+            const stemGeometry = new THREE.CylinderGeometry(0.3, 0.5, 2, 32);
+            const stem = new THREE.Mesh(stemGeometry, baseMaterial);
+            stem.position.y = -1.5;
+            stem.castShadow = true;
+            group.add(stem);
+
+            // Cup
+            const cupGeometry = new THREE.CylinderGeometry(1.5, 1, 3, 32);
+            const cup = new THREE.Mesh(cupGeometry, baseMaterial);
+            cup.castShadow = true;
+            group.add(cup);
+
+            // Star on top
+            const starShape = new THREE.Shape();
+            const outerRadius = 1;
+            const innerRadius = 0.5;
+            const points = 5;
+            
+            for (let i = 0; i < points * 2; i++) {
+                const radius = i % 2 === 0 ? outerRadius : innerRadius;
+                const angle = (i * Math.PI) / points;
+                const x = Math.cos(angle) * radius;
+                const y = Math.sin(angle) * radius;
+                if (i === 0) starShape.moveTo(x, y);
+                else starShape.lineTo(x, y);
+            }
+            starShape.closePath();
+
+            const starGeometry = new THREE.ExtrudeGeometry(starShape, {
+                depth: 0.3,
+                bevelEnabled: true,
+                bevelThickness: 0.1,
+                bevelSize: 0.1,
+                bevelSegments: 3
+            });
+            const star = new THREE.Mesh(starGeometry, baseMaterial);
+            star.position.y = 2;
+            star.position.z = 0.15;
+            star.castShadow = true;
+            group.add(star);
+
+            return group;
+        };
+
+        const trophy = createTrophy();
+        scene.add(trophy);
+
+        // Create floating soccer balls
+        const createSoccerBall = () => {
+            const geometry = new THREE.IcosahedronGeometry(0.5, 1);
+            const material = new THREE.MeshStandardMaterial({
+                color: 0xffffff,
+                metalness: 0.3,
+                roughness: 0.7,
+                emissive: 0xffffff,
+                emissiveIntensity: 0.1
+            });
+            const ball = new THREE.Mesh(geometry, material);
+            ball.castShadow = true;
+            
+            // Add black pentagons pattern
+            const edgesGeometry = new THREE.EdgesGeometry(geometry);
+            const edgesMaterial = new THREE.LineBasicMaterial({ color: 0x000000, linewidth: 2 });
+            const edges = new THREE.LineSegments(edgesGeometry, edgesMaterial);
+            ball.add(edges);
+            
+            return ball;
+        };
+
+        const balls = [];
+        for (let i = 0; i < 15; i++) {
+            const ball = createSoccerBall();
+            const angle = (i / 15) * Math.PI * 2;
+            const radius = 8 + Math.random() * 4;
+            ball.position.x = Math.cos(angle) * radius;
+            ball.position.z = Math.sin(angle) * radius;
+            ball.position.y = (Math.random() - 0.5) * 10;
+            ball.userData = {
+                speed: 0.001 + Math.random() * 0.002,
+                radius: radius,
+                angle: angle,
+                ySpeed: (Math.random() - 0.5) * 0.02
+            };
+            balls.push(ball);
+            scene.add(ball);
+        }
+
+        // Create number 7 particles
+        const createNumberSeven = () => {
+            const group = new THREE.Group();
+            const particleGeometry = new THREE.SphereGeometry(0.1, 8, 8);
+            const particleMaterial = new THREE.MeshStandardMaterial({
+                color: 0xFFD700,
+                emissive: 0xFFD700,
+                emissiveIntensity: 0.5
+            });
+
+            // Define points for number 7
+            const sevenPoints = [
+                // Top horizontal line
+                [-1, 3, 0], [-0.5, 3, 0], [0, 3, 0], [0.5, 3, 0], [1, 3, 0],
+                // Diagonal line
+                [0.8, 2.5, 0], [0.6, 2, 0], [0.4, 1.5, 0], [0.2, 1, 0],
+                [0, 0.5, 0], [-0.2, 0, 0], [-0.4, -0.5, 0], [-0.6, -1, 0],
+                [-0.8, -1.5, 0], [-1, -2, 0]
+            ];
+
+            sevenPoints.forEach((point, index) => {
+                const particle = new THREE.Mesh(particleGeometry, particleMaterial);
+                particle.position.set(point[0] * 2, point[1], point[2]);
+                particle.userData = {
+                    originalY: point[1],
+                    offset: index * 0.5
+                };
+                group.add(particle);
+            });
+
+            group.position.x = -10;
+            return group;
+        };
+
+        const numberSeven = createNumberSeven();
+        scene.add(numberSeven);
+
+        // Create CR text
+        const createCRText = () => {
+            const group = new THREE.Group();
+            const particleGeometry = new THREE.SphereGeometry(0.1, 8, 8);
+            const particleMaterial = new THREE.MeshStandardMaterial({
+                color: 0xFF6347,
+                emissive: 0xFF6347,
+                emissiveIntensity: 0.5
+            });
+
+            // Define points for CR
+            const crPoints = [
+                // C
+                [-2, 2, 0], [-2, 1, 0], [-2, 0, 0], [-2, -1, 0], [-2, -2, 0],
+                [-1, 2, 0], [-1, -2, 0], [0, 2, 0], [0, -2, 0],
+                // R
+                [1, 2, 0], [1, 1, 0], [1, 0, 0], [1, -1, 0], [1, -2, 0],
+                [2, 2, 0], [2, 1, 0], [2, 0, 0], [3, 2, 0], [3, 1, 0],
+                [2, -1, 0], [3, -2, 0]
+            ];
+
+            crPoints.forEach((point, index) => {
+                const particle = new THREE.Mesh(particleGeometry, particleMaterial);
+                particle.position.set(point[0], point[1], point[2]);
+                particle.userData = {
+                    originalY: point[1],
+                    offset: index * 0.3
+                };
+                group.add(particle);
+            });
+
+            group.position.x = 10;
+            return group;
+        };
+
+        const crText = createCRText();
+        scene.add(crText);
+
+        // Create particle system
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 1000;
+        const posArray = new Float32Array(particlesCount * 3);
+
+        for (let i = 0; i < particlesCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 100;
+        }
+
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.05,
+            color: 0xFFD700,
+            transparent: true,
+            opacity: 0.6,
+            blending: THREE.AdditiveBlending
+        });
+
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+
+        // Animation
+        let time = 0;
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.01;
+
+            // Rotate trophy
+            trophy.rotation.y += 0.01;
+            trophy.position.y = Math.sin(time) * 0.3;
+
+            // Animate soccer balls
+            balls.forEach((ball, index) => {
+                ball.userData.angle += ball.userData.speed;
+                ball.position.x = Math.cos(ball.userData.angle) * ball.userData.radius;
+                ball.position.z = Math.sin(ball.userData.angle) * ball.userData.radius;
+                ball.position.y += ball.userData.ySpeed;
+                
+                if (ball.position.y > 10 || ball.position.y < -10) {
+                    ball.userData.ySpeed *= -1;
+                }
+                
+                ball.rotation.x += 0.02;
+                ball.rotation.y += 0.02;
+            });
+
+            // Animate number 7 particles
+            numberSeven.children.forEach((particle) => {
+                particle.position.y = particle.userData.originalY + Math.sin(time + particle.userData.offset) * 0.3;
+            });
+            numberSeven.rotation.y = Math.sin(time * 0.5) * 0.2;
+
+            // Animate CR text particles
+            crText.children.forEach((particle) => {
+                particle.position.y = particle.userData.originalY + Math.sin(time + particle.userData.offset) * 0.3;
+            });
+            crText.rotation.y = Math.sin(time * 0.5) * 0.2;
+
+            // Rotate particle system
+            particlesMesh.rotation.y += 0.0005;
+
+            // Animate lights
+            pointLight.intensity = 1 + Math.sin(time * 2) * 0.5;
+            spotLight1.position.x = Math.cos(time) * 10;
+            spotLight1.position.z = Math.sin(time) * 10;
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animate();
+    </script>
+</body>
+</html>
